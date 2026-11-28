@@ -1,6 +1,6 @@
 import base64, os
 import cv2, numpy as np
-import tensorflow as tf
+import onnxruntime as ort
 from flask import Flask, render_template, request
 
 IMG_SIZE = 150
@@ -11,8 +11,10 @@ UMBRAL = 0.70   # por debajo de esta confianza no se emite veredicto
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024
-modelo = tf.keras.models.load_model(
-    os.path.join(os.path.dirname(__file__), 'modelo_vgg16_C.keras'), compile=False)
+sesion = ort.InferenceSession(
+    os.path.join(os.path.dirname(__file__), 'modelo_vgg16_C.onnx'),
+    providers=['CPUExecutionProvider'])
+ENTRADA = sesion.get_inputs()[0].name
 
 def preparar(datos):
     # Igual que en el entrenamiento: cv2 (orden BGR, NO convertir a RGB), 150x150, /255
@@ -31,7 +33,7 @@ def index():
             if not archivo:
                 raise ValueError('No se recibió ninguna imagen.')
             datos = archivo.read()
-            probs = modelo(preparar(datos), training=False).numpy()[0]
+            probs = sesion.run(None, {ENTRADA: preparar(datos)})[0][0]
             i = int(np.argmax(probs)); conf = float(probs[i]); clase = CLASES[i]
 
             if conf < UMBRAL:
