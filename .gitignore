@@ -1,0 +1,16 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Variables de entorno / secretos
+.env
+
+# Sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
