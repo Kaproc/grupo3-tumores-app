@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clasificador de resonancias cerebrales</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:2rem auto;padding:0 1rem;color:#222}
+  .card{border:1px solid #ddd;border-radius:12px;padding:1.2rem;margin:1rem 0}
+  .barra{background:#eee;border-radius:6px;height:12px;overflow:hidden;margin:2px 0 10px}
+  .barra div{background:#2b6cb0;height:100%}
+  .aviso{font-size:.85rem;color:#8a4b00;background:#fff4e5;padding:.8rem;border-radius:8px}
+  img{max-width:100%;border-radius:8px;margin-top:1rem}
+</style>
+</head>
+<body>
+<h1>Clasificador de resonancias cerebrales</h1>
+<p>Sube una resonancia (JPG o PNG). El modelo (VGG16 con ajuste fino de block4 y block5) la clasifica como glioma, meningioma, tumor de hipófisis o sin tumor.</p>
+
+<form method="post" enctype="multipart/form-data" class="card">
+  <input type="file" name="imagen" accept="image/*" required onchange="vista(this)">
+  <button type="submit">Analizar</button>
+  <img id="vista" style="display:none" alt="Vista previa">
+</form>
+
+{% if error %}<p style="color:#b00020">{{ error }}</p>{% endif %}
+
+{% if resultado %}
+<div class="card">
+  <h2>{{ resultado.titulo }}</h2>
+  <p>{{ resultado.detalle }}</p>
+  <img src="data:{{ mime }};base64,{{ b64 }}" alt="Imagen analizada">
+  <h3>Probabilidades</h3>
+  {% for nombre, p in resultado.probs %}
+    <div>{{ nombre }}: {{ '%.1f'|format(p*100) }} %</div>
+    <div class="barra"><div style="width: {{ p*100 }}%"></div></div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<p class="aviso"><strong>Aviso:</strong> proyecto académico de la Universidad de Guayaquil. No es un dispositivo médico ni sustituye el criterio de un profesional de la salud.</p>
+
+<script>
+function vista(inp){
+  const f = inp.files[0]; if(!f) return;
+  const im = document.getElementById('vista');
+  im.src = URL.createObjectURL(f); im.style.display = 'block';
+}
+</script>
+</body>
+</html>
